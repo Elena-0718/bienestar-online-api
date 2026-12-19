@@ -1,0 +1,84 @@
+<form (ngSubmit)="consultForm.form.valid && onSubmit()" #consultForm="ngForm" novalidate>
+  <div class="row">
+    <div class="col-md-12">
+      <div class="form-group" [class.has-danger]="professionalId.invalid && professionalId.touched">
+        <label class="form-control-label" for="professionalId">Selecciona tu Profesional</label>
+        <div class="input-group input-group-alternative">
+          <div class="input-group-prepend">
+            <span class="input-group-text"><i class="fas fa-user-md"></i></span>
+          </div>
+
+          <select
+            id="professionalId"
+            class="form-control form-control-alternative"
+            [(ngModel)]="newConsultation.professionalId"
+            name="professionalId"
+            #professionalId="ngModel"
+            required>
+            <option value="" disabled selected>
+              {{ loadingProfessionals ? 'Cargando expertos...' : 'Escoge un experto...' }}
+            </option>
+            <option *ngFor="let prof of professionals" [value]="prof.uuid">
+              {{ prof.name }} - {{ prof.specialty || 'Especialista' }}
+            </option>
+          </select>
+        </div>
+
+        <small class="text-danger" *ngIf="professionalId.invalid && professionalId.touched">
+          Debes seleccionar un profesional para continuar.
+        </small>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-group">
+        <label class="form-control-label">Tipo de Asesoría</label>
+        <select class="form-control form-control-alternative" [(ngModel)]="newConsultation.type" name="type">
+          <option *ngFor="let type of consultationTypes" [value]="type">{{ type }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-group" [class.has-danger]="date.invalid && date.touched">
+        <label class="form-control-label">Fecha y Hora (cada 20 min)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-alternative"
+          [(ngModel)]="newConsultation.date"
+          name="date"
+          #date="ngModel"
+          step="1200"
+          required>
+        <small class="text-muted">Slots: 00, 20, 40</small>
+        <small class="text-danger" *ngIf="date.invalid && date.touched">La fecha es obligatoria.</small>
+      </div>
+    </div>
+
+    <div class="col-md-12">
+      <div class="form-group">
+        <label class="form-control-label">¿Cuál es el motivo de tu consulta?</label>
+        <textarea
+          rows="3"
+          class="form-control form-control-alternative"
+          [(ngModel)]="newConsultation.reason"
+          name="reason"
+          placeholder="Ej: Dudas con mi dieta o ajuste de rutina..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-right mt-4">
+    <button
+      type="submit"
+      class="btn btn-primary px-5 shadow-sm"
+      [disabled]="consultForm.invalid || isSubmitting">
+      <span *ngIf="!isSubmitting">
+        <i class="fas fa-check-circle mr-2"></i> Confirmar y Agendar
+      </span>
+      <span *ngIf="isSubmitting">
+        <i class="fas fa-spinner fa-spin mr-2"></i> Procesando...
+      </span>
+    </button>
+  </div>
+</form>

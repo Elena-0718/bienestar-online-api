@@ -1,0 +1,4 @@
+/* Si quieres asegurar que el widget no quede tapado por headers */
+:host {
+  position: relative;
+}

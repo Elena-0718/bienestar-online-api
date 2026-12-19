@@ -1,0 +1,131 @@
+<div class="header bg-gradient-purple pb-8 pt-5 pt-md-7">
+  <div class="container-fluid">
+    <div class="header-body d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="text-white mb-0">Deliveries</h1>
+        <p class="text-white-50 mb-0">ADMIN: listar, ver detalle, crear y cambiar estado</p>
+      </div>
+
+      <div class="d-flex">
+        <button class="btn btn-neutral mr-2" (click)="onReload()">
+          <i class="fas fa-sync mr-2"></i> Recargar
+        </button>
+        <button class="btn btn-success" (click)="create()">
+          <i class="fas fa-plus mr-2"></i> Nuevo
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div class="card shadow border-0 mb-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-8">
+            <label>Buscar</label>
+            <input
+              class="form-control form-control-alternative"
+              [(ngModel)]="searchTerm"
+              (input)="applyFilters()"
+              placeholder="uuid / order uuid / user / email / address..."
+            />
+          </div>
+
+          <div class="col-lg-4">
+            <label>Status</label>
+            <select
+              class="form-control form-control-alternative"
+              [(ngModel)]="statusFilter"
+              (change)="applyFilters()"
+            >
+              <option value="ALL">Todos</option>
+              <option *ngFor="let s of deliveryStatuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow border-0">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Lista</h3>
+        <small class="text-muted">Total: {{ filtered.length }}</small>
+      </div>
+
+      <div class="table-responsive" *ngIf="filtered.length > 0; else empty">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Delivery</th>
+              <th>Orden</th>
+              <th>Usuario</th>
+              <th>Estado</th>
+              <th>Dirección</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let d of filtered">
+              <td>
+                <strong>{{ d.uuid }}</strong><br />
+                <small class="text-muted">{{ d.createdAt || '' }}</small>
+              </td>
+
+              <td>
+                <small class="text-muted">{{ d.orderUuid || '-' }}</small><br />
+                <small class="text-muted">Order: {{ d.orderStatus || '-' }}</small>
+              </td>
+
+              <td>
+                <div>{{ d.userEmail || '-' }}</div>
+                <small class="text-muted">{{ d.userUuid || '-' }}</small>
+              </td>
+
+              <td>
+                <span
+                  class="badge badge-pill"
+                  [ngClass]="{
+                    'badge-secondary': d.status === 'PENDING',
+                    'badge-info': d.status === 'SHIPPED',
+                    'badge-primary': d.status === 'IN_TRANSIT',
+                    'badge-success': d.status === 'DELIVERED',
+                    'badge-danger': d.status === 'CANCELED'
+                  }"
+                >
+                  {{ d.status }}
+                </span>
+              </td>
+
+              <td>
+                <small class="text-muted">{{ d.address || '-' }}</small>
+              </td>
+
+              <td class="text-right">
+                <button class="btn btn-sm btn-info mr-2" (click)="viewDetail(d)">
+                  <i class="fas fa-eye mr-1"></i> Ver
+                </button>
+                <button class="btn btn-sm btn-warning" (click)="changeStatus(d)">
+                  <i class="fas fa-exchange-alt mr-1"></i> Estado
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #empty>
+        <div class="card-body text-center py-5">
+          <i class="ni ni-delivery-fast ni-3x text-muted"></i>
+          <h3 class="mt-3">No hay deliveries</h3>
+        </div>
+      </ng-template>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,104 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body text-center mb-4">
+      <h1 class="display-2 text-white font-weight-bold text-uppercase">Centro de Soporte</h1>
+      <p class="text-white opacity-8 mb-0">
+        Para atención y soporte, comunícate directamente con la administradora.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card bg-secondary shadow border-0">
+        <div class="card-body px-lg-5 py-lg-5">
+
+          <div class="text-center mb-4">
+            <h3 class="text-dark text-uppercase ls-1 mb-2">Contacto Administrativo Oficial</h3>
+            <small class="text-muted">
+              Elige el canal que prefieras para recibir atención.
+            </small>
+          </div>
+
+          <div class="row">
+
+            <!-- ADMIN -->
+            <div class="col-md-4 text-center mb-4">
+              <div class="info p-4 bg-white rounded shadow-sm h-100">
+                <div class="icon icon-shape icon-shape-primary rounded-circle mb-4">
+                  <i class="ni ni-badge"></i>
+                </div>
+
+                <h5 class="text-uppercase text-primary font-weight-bold mb-2">
+                  {{ adminRole }}
+                </h5>
+
+                <p class="text-dark mb-1 font-weight-bold">
+                  {{ adminName }}
+                </p>
+
+                <p class="text-muted small mb-0">
+                  {{ adminSubtitle }}
+                </p>
+              </div>
+            </div>
+
+            <!-- WHATSAPP -->
+            <div class="col-md-4 text-center mb-4">
+              <div class="info p-4 bg-white rounded shadow-sm h-100">
+                <div class="icon icon-shape icon-shape-success rounded-circle mb-4">
+                  <i class="ni ni-mobile-button"></i>
+                </div>
+
+                <h5 class="text-uppercase text-success font-weight-bold mb-2">WhatsApp</h5>
+
+                <p class="mb-0">
+                  <a
+                    [href]="whatsappUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="text-dark font-weight-bold h4"
+                    style="text-decoration: none;"
+                  >
+                    {{ whatsappLabel }}
+                  </a>
+                </p>
+
+                <p class="text-muted small mb-0">Atención directa</p>
+              </div>
+            </div>
+
+            <!-- EMAIL -->
+            <div class="col-md-4 text-center mb-4">
+              <div class="info p-4 bg-white rounded shadow-sm h-100">
+                <div class="icon icon-shape icon-shape-danger rounded-circle mb-4">
+                  <i class="ni ni-email-83"></i>
+                </div>
+
+                <h5 class="text-uppercase text-danger font-weight-bold mb-2">Email</h5>
+
+                <p class="mb-0">
+                  <a
+                    [href]="mailtoUrl"
+                    class="text-dark font-weight-bold"
+                    style="text-decoration: none;"
+                  >
+                    {{ email }}
+                  </a>
+                </p>
+
+                <p class="text-muted small mb-0">Solicitudes formales</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,98 @@
+<nav class="navbar navbar-top navbar-expand-md navbar-dark" id="navbar-main">
+  <div class="container-fluid">
+
+    <!-- TÍTULO DINÁMICO -->
+    <a class="h4 mb-0 text-white text-uppercase d-none d-lg-inline-block"
+       *ngIf="authService.isLoggedIn()"
+       [routerLink]="getDashboardRoute()">
+      {{ pageTitle || 'Dashboard' }}
+    </a>
+
+    <!-- BUSCADOR -->
+    <form class="navbar-search navbar-search-dark form-inline mr-3 d-none d-md-flex ml-lg-auto"
+          *ngIf="authService.isLoggedIn()">
+      <div class="form-group mb-0" [ngClass]="{ 'focused': focus === true }">
+        <div class="input-group input-group-alternative">
+          <div class="input-group-prepend">
+            <span class="input-group-text">
+              <i class="fas fa-search"></i>
+            </span>
+          </div>
+          <input class="form-control"
+                 placeholder="Buscar..."
+                 type="text"
+                 (focus)="focus = true"
+                 (blur)="focus = false">
+        </div>
+      </div>
+    </form>
+
+    <!-- USUARIO LOGUEADO -->
+    <ul class="navbar-nav align-items-center d-none d-md-flex"
+        *ngIf="authService.isLoggedIn() && currentUser">
+
+      <li class="nav-item" ngbDropdown placement="bottom-right">
+
+        <a class="nav-link pr-0" role="button" ngbDropdownToggle>
+          <div class="media align-items-center">
+
+            <!-- FOTO -->
+            <span class="avatar avatar-sm rounded-circle">
+              <img alt="Foto de perfil"
+                   [src]="currentUser.photoUrl || 'assets/img/theme/default-avatar.png'">
+            </span>
+
+            <!-- NOMBRE -->
+            <div class="media-body ml-2 d-none d-lg-block">
+              <span class="mb-0 text-sm font-weight-bold">
+                {{ currentUser.fullName || 'Usuario' }}
+              </span>
+            </div>
+
+          </div>
+        </a>
+
+        <!-- MENÚ DESPLEGABLE -->
+        <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-right" ngbDropdownMenu>
+
+          <div class="dropdown-header noti-title">
+            <h6 class="text-overflow m-0">¡Bienvenido!</h6>
+          </div>
+
+          <!-- PERFIL SEGÚN ROL -->
+          <a [routerLink]="getProfileRoute()" class="dropdown-item">
+            <i class="ni ni-single-02"></i>
+            <span>Mi Perfil</span>
+          </a>
+
+          <!-- DASHBOARD SEGÚN ROL -->
+          <a [routerLink]="getDashboardRoute()" class="dropdown-item">
+            <i class="ni ni-tv-2"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <div class="dropdown-divider"></div>
+
+          <!-- CERRAR SESIÓN -->
+          <a (click)="logout()" class="dropdown-item" style="cursor: pointer;">
+            <i class="ni ni-user-run"></i>
+            <span>Cerrar Sesión</span>
+          </a>
+
+        </div>
+      </li>
+    </ul>
+
+    <!-- USUARIO NO LOGUEADO -->
+    <ul class="navbar-nav align-items-center d-none d-md-flex"
+        *ngIf="!authService.isLoggedIn()">
+      <li class="nav-item">
+        <a class="nav-link" [routerLink]="['/login']">Iniciar Sesión</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" [routerLink]="['/register']">Registrarse</a>
+      </li>
+    </ul>
+
+  </div>
+</nav>

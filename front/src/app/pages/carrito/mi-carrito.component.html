@@ -1,0 +1,129 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body text-center mb-4">
+      <h1 class="text-white"><i class="ni ni-cart mr-2"></i>Resumen de tu Pedido</h1>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div class="row justify-content-center">
+    <div class="col-xl-10">
+      <div class="card shadow border-0">
+        <div class="card-header border-0">
+          <div class="row align-items-center">
+            <div class="col">
+              <h3 class="mb-0">Artículos Seleccionados</h3>
+            </div>
+            <div class="col text-right">
+              <span class="badge badge-pill badge-info">{{ items.length }} Productos distintos</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="text-center">Precio Unit.</th>
+                <th scope="col" class="text-center">Cantidad</th>
+                <th scope="col" class="text-center">Subtotal</th>
+                <th scope="col" class="text-right">Eliminar</th>
+              </tr>
+            </thead>
+            <tbody class="list">
+              <tr *ngFor="let item of items; let i = index">
+                <th scope="row">
+                  <div class="media align-items-center">
+                    <a class="avatar rounded-circle mr-3 shadow">
+                      <img alt="Imagen" [src]="item.fotoVisible">
+                    </a>
+                    <div class="media-body">
+                      <span class="name mb-0 text-sm font-weight-bold text-dark">{{ item.name }}</span>
+                    </div>
+                  </div>
+                </th>
+                <td class="text-center">
+                  {{ item.price | currency:'USD':'symbol':'1.0-0' }}
+                </td>
+                
+                <td class="text-center">
+                  <div class="btn-group shadow-sm">
+                    <button class="btn btn-sm btn-outline-primary px-2" (click)="cambiarCantidad(i, -1)">-</button>
+                    <span class="btn btn-sm btn-white disabled font-weight-bold" style="min-width: 40px;">
+                      {{ item.quantity }}
+                    </span>
+                    <button class="btn btn-sm btn-outline-primary px-2" (click)="cambiarCantidad(i, 1)">+</button>
+                  </div>
+                </td>
+
+                <td class="text-center font-weight-bold text-dark">
+                  {{ (item.price * item.quantity) | currency:'USD':'symbol':'1.0-0' }}
+                </td>
+
+                <td class="text-right">
+                  <button class="btn btn-icon btn-sm btn-outline-danger" 
+                          type="button" 
+                          (click)="eliminarItem(i)"
+                          title="Eliminar">
+                    <span class="btn-inner--icon"><i class="ni ni-trash-can"></i></span>
+                  </button>
+                </td>
+              </tr>
+              
+              <tr *ngIf="items.length === 0">
+                <td colspan="5" class="text-center py-5">
+                  <i class="ni ni-basket text-lighter mb-3" style="font-size: 3rem;"></i>
+                  <p class="text-muted italic">Tu carrito está esperando por productos saludables...</p>
+                  <button class="btn btn-primary btn-sm mt-2" routerLink="/productos">Volver al Catálogo</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-footer py-4 bg-secondary" *ngIf="items.length > 0">
+          <div class="row">
+            <div class="col-md-6 text-left mb-3 mb-md-0">
+               <button class="btn btn-link text-muted" routerLink="/productos">
+                 <i class="ni ni-bold-left mr-1"></i> Seguir Comprando
+               </button>
+            </div>
+            
+            <div class="col-md-6 text-right">
+              <div class="mb-2">
+                <span class="text-muted">Subtotal:</span>
+                <span class="ml-2 font-weight-bold">{{ subtotal | currency:'USD':'symbol':'1.0-0' }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="text-muted">IVA (19%):</span>
+                <span class="ml-2 font-weight-bold">{{ iva | currency:'USD':'symbol':'1.0-0' }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="text-muted">Costo de Envío:</span>
+                <span class="ml-2 font-weight-bold">{{ deliveryCost | currency:'USD':'symbol':'1.0-0' }}</span>
+              </div>
+              <hr class="my-3">
+              <h4 class="text-uppercase text-muted ls-1 mb-1">Total Final:</h4>
+              <h2 class="mb-4 display-4 text-primary font-weight-bold">
+                {{ total | currency:'USD':'symbol':'1.0-0' }}
+              </h2>
+              
+              <button class="btn btn-success btn-lg btn-block shadow-sm" 
+                      (click)="procesarCompra()" 
+                      [disabled]="loading">
+                <span class="btn-inner--icon mr-2" *ngIf="!loading"><i class="ni ni-check-bold"></i></span>
+                <span *ngIf="!loading">CONFIRMAR Y GENERAR ORDEN</span>
+                
+                <span *ngIf="loading">
+                  <i class="fas fa-spinner fa-spin mr-2"></i> Procesando con el Servidor...
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

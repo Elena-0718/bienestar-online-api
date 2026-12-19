@@ -1,0 +1,15 @@
+<div class="call-widget">
+  <div class="call-header">
+    <span>{{ title }}</span>
+    <button (click)="close()">✕</button>
+  </div>
+
+  <div class="call-body">
+    <iframe
+      [src]="safeUrl"
+      frameborder="0"
+      allow="camera; microphone; fullscreen; display-capture"
+      allowfullscreen>
+    </iframe>
+  </div>
+</div>

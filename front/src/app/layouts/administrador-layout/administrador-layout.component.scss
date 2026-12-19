@@ -1,0 +1,19 @@
+.wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+}
+
+.sidebar-wrapper {
+  padding-top: 10px;
+}
+
+.main-content {
+  flex: 1;
+  min-height: 100vh;
+  background: #f7fafc;
+}

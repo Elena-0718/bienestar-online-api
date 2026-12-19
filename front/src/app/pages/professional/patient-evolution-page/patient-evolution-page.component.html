@@ -1,0 +1,179 @@
+<div class="header bg-gradient-info pb-8 pt-5 pt-md-7">
+  <div class="container-fluid">
+    <div class="header-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white mb-0">Evolución del Paciente</h1>
+          <p class="text-white-50 mb-0">
+            UUID: {{ userUuid }}
+          </p>
+        </div>
+
+        <button class="btn btn-neutral" (click)="back()">
+          <i class="fas fa-arrow-left mr-2"></i> Volver
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🔔 TOAST DE CONFIRMACIÓN -->
+<ngb-toast
+  *ngIf="showToast"
+  [autohide]="true"
+  [delay]="3000"
+  class="position-fixed"
+  style="top: 90px; right: 20px; z-index: 1200; min-width: 320px;"
+  [class.bg-success]="!toastIsError"
+  [class.bg-danger]="toastIsError"
+  [class.text-white]="true"
+>
+  <div class="d-flex align-items-center justify-content-between">
+    <span>{{ toastMessage }}</span>
+    <button type="button" class="ml-3 close text-white" (click)="showToast=false">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+</ngb-toast>
+
+<div class="container-fluid mt--7">
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- KPIs -->
+    <div class="row" *ngIf="lastRecord">
+      <div class="col-xl-4 col-lg-6">
+        <div class="card card-stats mb-4 shadow border-0">
+          <div class="card-body">
+            <h5 class="card-title text-uppercase text-muted mb-0">Último Peso</h5>
+            <span class="h2 font-weight-bold mb-0">{{ lastRecord.weightKg }} kg</span>
+            <p class="mt-3 mb-0 text-muted text-sm">
+              Fecha: {{ lastRecord.recordDate | date:'dd/MM/yyyy' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4 col-lg-6">
+        <div class="card card-stats mb-4 shadow border-0">
+          <div class="card-body">
+            <h5 class="card-title text-uppercase text-muted mb-0">Última Grasa</h5>
+            <span class="h2 font-weight-bold mb-0">{{ lastRecord.bodyFatPercentage }}%</span>
+            <p class="mt-3 mb-0 text-muted text-sm">
+              Energía: {{ lastRecord.energyLevel }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="card shadow border-0">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Historial de Progreso</h3>
+        <button (click)="loadHistory()" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-sync"></i> Recargar
+        </button>
+      </div>
+
+      <div class="table-responsive" *ngIf="history.length > 0; else noHistory">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Fecha</th>
+              <th>Peso (kg)</th>
+              <th>Grasa (%)</th>
+              <th>Energía</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of history">
+              <td>{{ item.recordDate | date:'dd/MM/yyyy' }}</td>
+              <td class="font-weight-bold">{{ item.weightKg }}</td>
+              <td>{{ item.bodyFatPercentage }}</td>
+              <td>
+                <span class="badge badge-dot mr-4">
+                  <i [class]="item.energyLevel === 'ALTA'
+                    ? 'bg-success'
+                    : (item.energyLevel === 'MEDIA' ? 'bg-warning' : 'bg-danger')"></i>
+                  <span class="status">{{ item.energyLevel }}</span>
+                </span>
+              </td>
+              <td>
+                <small class="text-muted">
+                  {{ item.professionalNotes || item.userNotes || 'Sin observaciones' }}
+                </small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #noHistory>
+        <div class="card-body text-center py-5">
+          <h3>Aún no hay registros</h3>
+          <p class="text-muted">Registra la primera medición abajo.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- FORM -->
+    <div class="card shadow border-0 mt-4">
+      <div class="card-header border-0">
+        <h3 class="mb-0">Registrar nueva evolución</h3>
+      </div>
+
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+          <div class="row">
+            <div class="col-lg-6">
+              <label>Peso (kg)</label>
+              <input type="number" step="0.1" formControlName="weightKg"
+                class="form-control form-control-alternative"
+                [ngClass]="{ 'is-invalid': f.weightKg.touched && f.weightKg.invalid }">
+            </div>
+
+            <div class="col-lg-6">
+              <label>Grasa (%)</label>
+              <input type="number" step="0.1" formControlName="bodyFatPercentage"
+                class="form-control form-control-alternative"
+                [ngClass]="{ 'is-invalid': f.bodyFatPercentage.touched && f.bodyFatPercentage.invalid }">
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label>Nivel de energía</label>
+            <select formControlName="energyLevel"
+              class="form-control form-control-alternative">
+              <option value="ALTA">ALTA</option>
+              <option value="MEDIA">MEDIA</option>
+              <option value="BAJA">BAJA</option>
+            </select>
+          </div>
+
+          <div class="mt-3">
+            <label>Notas</label>
+            <textarea rows="4" formControlName="professionalNotes"
+              class="form-control form-control-alternative"></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-info" type="submit" [disabled]="form.invalid || saving">
+              <span *ngIf="saving" class="spinner-border spinner-border-sm mr-2"></span>
+              {{ saving ? 'Guardando...' : 'Guardar Evolución' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </ng-container>
+</div> 

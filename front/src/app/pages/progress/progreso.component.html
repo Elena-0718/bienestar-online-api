@@ -1,0 +1,103 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">Mi Progreso Personal</h1>
+        </div>
+      
+      <div class="row" *ngIf="!loading && history.length > 0">
+        <div class="col-xl-4 col-lg-6">
+          <div class="card card-stats mb-4 shadow border-0">
+            <div class="card-body">
+              <div class="row">
+                <div class="col">
+                  <h5 class="card-title text-uppercase text-muted mb-0">Último Peso</h5>
+                  <span class="h2 font-weight-bold mb-0">{{ history[history.length - 1].weightKg }} kg</span>
+                </div>
+                <div class="col-auto">
+                  <div class="icon icon-shape bg-danger text-white shadow">
+                    <i class="fas fa-weight"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-6">
+          <div class="card card-stats mb-4 shadow border-0">
+            <div class="card-body">
+              <div class="row">
+                <div class="col">
+                  <h5 class="card-title text-uppercase text-muted mb-0">Grasa Corporal</h5>
+                  <span class="h2 font-weight-bold mb-0">{{ history[history.length - 1].bodyFatPercentage }} %</span>
+                </div>
+                <div class="col-auto">
+                  <div class="icon icon-shape bg-warning text-white shadow">
+                    <i class="fas fa-percentage"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <div class="row" *ngIf="!loading && history.length > 0">
+    <div class="col">
+      <div class="card shadow border-0">
+        <div class="card-header border-0 d-flex justify-content-between align-items-center">
+          <h3 class="mb-0">Historial de Mediciones</h3>
+          <button (click)="initLoading()" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-sync"></i> Recargar
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr>
+                <th>Fecha</th>
+                <th>Peso (kg)</th>
+                <th>Grasa (%)</th>
+                <th>Energía</th>
+                <th>Notas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of history">
+                <td>{{ item.recordDate | date:'dd/MM/yyyy' }}</td>
+                <td class="font-weight-bold">{{ item.weightKg }} kg</td>
+                <td>{{ item.bodyFatPercentage }} %</td>
+                <td>
+                  <span class="badge badge-dot mr-4">
+                    <i [class]="item.energyLevel === 'ALTA' ? 'bg-success' : 'bg-warning'"></i>
+                    <span class="status">{{ item.energyLevel }}</span>
+                  </span>
+                </td>
+                <td class="text-wrap">
+                  <small class="text-muted">{{ item.userNotes || item.professionalNotes || 'Sin observaciones' }}</small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && history.length === 0" class="card shadow border-0 py-5 text-center">
+    <div class="card-body">
+      <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+      <h3>Aún no hay registros</h3>
+      <p class="text-muted">Tu profesional de salud cargará aquí tus mediciones periódicas.</p>
+    </div>
+  </div>
+</div>

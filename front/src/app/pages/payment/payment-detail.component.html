@@ -1,0 +1,82 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body text-center">
+      <h1 class="text-white display-2" *ngIf="esProducto">Confirmación de Pedido</h1>
+      <h1 class="text-white display-2" *ngIf="!esProducto">Detalles de Suscripción</h1>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <div class="row justify-content-center" *ngIf="!loading && payment">
+    <div class="col-lg-8">
+      <div class="card shadow border-0">
+        <div class="card-body px-lg-5 py-lg-5 text-center">
+          
+          <div class="icon icon-shape bg-gradient-success text-white rounded-circle shadow mb-4">
+            <i class="ni ni-check-bold"></i>
+          </div>
+
+          <h2 class="mb-1" *ngIf="esProducto">¡Tu pedido ha sido registrado!</h2>
+          <h2 class="mb-1" *ngIf="!esProducto">¡Ya casi eres parte del equipo!</h2>
+          
+          <p class="text-muted mb-4" *ngIf="esProducto">
+            Hemos recibido tu orden de productos. Para completar el envío, realiza la transferencia con los datos a continuación.
+          </p>
+          <p class="text-muted mb-4" *ngIf="!esProducto">
+            Estás a un paso de activar tu plan personalizado. Realiza el pago para comenzar tu transformación.
+          </p>
+
+          <div class="bg-secondary p-4 rounded text-left mb-4">
+            <div class="row mb-2">
+              <div class="col-sm-5 font-weight-bold">Banco:</div>
+              <div class="col-sm-7">Banco Fitness Global</div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-sm-5 font-weight-bold">Cuenta:</div>
+              <div class="col-sm-7">0011-2233-4455-6677</div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-sm-5 font-weight-bold">Total a Transferir:</div>
+              <div class="col-sm-7 text-primary font-weight-bold">
+                {{ payment.total || payment.amount | currency:'USD':'symbol':'1.0-0' }}
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-5 font-weight-bold">Referencia (UUID):</div>
+              <div class="col-sm-7">
+                <code class="text-muted">{{ payment.uuid }}</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <i class="ni ni-info-fill mr-2"></i>
+            <strong>¡Importante!</strong> Envía el comprobante de transferencia al soporte para agilizar la activación.
+          </div>
+
+          <div class="text-center mt-5">
+            <button type="button" class="btn btn-primary" (click)="irAlHistorial()">
+              {{ esProducto ? 'Ver Mis Pedidos' : 'Ver Mi Historial de Compras' }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center" *ngIf="!loading && !payment">
+    <div class="col-lg-8 text-center">
+      <div class="card shadow p-5">
+        <h3 class="text-danger">No pudimos encontrar la información del pago.</h3>
+        <p>Si ya realizaste el pedido, puedes revisarlo en tu historial.</p>
+        <button class="btn btn-outline-danger mt-3" (click)="irAlHistorial()">Regresar</button>
+      </div>
+    </div>
+  </div>
+</div>

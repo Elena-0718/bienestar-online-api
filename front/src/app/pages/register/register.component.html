@@ -1,0 +1,177 @@
+<!-- <div class="card bg-secondary shadow border-0"> -->
+<div class="card bg-secondary shadow border-0">
+  <div class="card-body px-lg-5 py-lg-5">
+    <div class="text-center text-muted mb-4">
+      <small>Crea tu perfil de salud y bienestar</small>
+    </div>
+    
+    <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+      <h6 class="heading-small text-muted mb-4">Credenciales de Acceso</h6>
+      
+      <div class="form-group mb-3">
+        <div class="input-group input-group-alternative">
+          <input 
+            class="form-control" 
+            placeholder="Email" 
+            type="email" 
+            [(ngModel)]="registerData.createCredentialDto.email" 
+            name="email" 
+            #email="ngModel"
+            required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="form-group">
+            <input 
+              class="form-control" 
+              placeholder="Contraseña" 
+              type="password" 
+              [(ngModel)]="registerData.createCredentialDto.password" 
+              name="password" 
+              required>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="form-group">
+            <input 
+              class="form-control" 
+              placeholder="Confirmar Contraseña" 
+              type="password" 
+              [(ngModel)]="registerData.createCredentialDto.confirmPassword" 
+              name="confirmPassword" 
+              required>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <h6 class="heading-small text-muted mb-4">Datos Personales</h6>
+      
+      <div class="form-group">
+        <input 
+          class="form-control" 
+          placeholder="Nombre Completo" 
+          [(ngModel)]="registerData.createUserDto.fullName" 
+          name="fullName" 
+          required>
+      </div>
+
+      <div class="form-group">
+        <input 
+          class="form-control" 
+          placeholder="Dirección de Residencia" 
+          [(ngModel)]="registerData.createUserDto.address" 
+          name="address" 
+          #address="ngModel"
+          required>
+        <small class="text-danger" *ngIf="address.invalid && address.touched">
+          La dirección es obligatoria para el registro.
+        </small>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="form-group">
+            <input 
+              class="form-control" 
+              placeholder="Documento (Solo números)" 
+              [(ngModel)]="registerData.createUserDto.document" 
+              name="document" 
+              required>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="form-group">
+            <input 
+              class="form-control" 
+              placeholder="Teléfono (Ej: 314...)" 
+              [(ngModel)]="registerData.createUserDto.phone" 
+              name="phone" 
+              required>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <label class="form-control-label">Fecha de Nacimiento</label>
+          <input 
+            class="form-control" 
+            type="date" 
+            [(ngModel)]="registerData.createUserDto.birthDate" 
+            name="birthDate" 
+            required>
+        </div>
+        <div class="col-lg-6">
+          <label class="form-control-label">Sexo</label>
+          <select class="form-control" [(ngModel)]="registerData.createUserDto.sex" name="sex">
+            <option *ngFor="let option of sexOptions" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <h6 class="heading-small text-muted mb-4">Salud y Objetivos</h6>
+      
+      <div class="row">
+        <div class="col-lg-6">
+          <label class="form-control-label">Peso (kg)</label>
+          <input class="form-control" type="number" [(ngModel)]="registerData.createUserDto.weight" name="weight" placeholder="Ej: 70">
+        </div>
+        <div class="col-lg-6">
+          <label class="form-control-label">Altura (metros o cm)</label>
+          <input class="form-control" type="number" step="0.01" [(ngModel)]="registerData.createUserDto.height" name="height" placeholder="Ej: 1.70 o 170">
+        </div>
+      </div>
+
+      <div class="form-group mt-3">
+        <label class="form-control-label">Objetivo Principal</label>
+        <select class="form-control" [(ngModel)]="registerData.createUserDto.objective" name="objective">
+          <option *ngFor="let obj of objectiveOptions" [value]="obj">{{ obj }}</option>
+        </select>
+      </div>
+
+      <div class="form-group mt-4">
+        <label class="form-control-label text-primary">Subir Foto de Perfil</label>
+        <input type="file" class="form-control" (change)="onFileSelected($event)" accept="image/*">
+      </div>
+
+      <div class="form-group mt-3">
+        <textarea 
+          class="form-control" 
+          placeholder="Observaciones médicas o personales..." 
+          rows="2" 
+          [(ngModel)]="registerData.createUserDto.observations" 
+          name="observations"></textarea>
+      </div>
+
+      <!-- ✅ NUEVO: Consentimiento tratamiento de datos -->
+      <div class="custom-control custom-checkbox mt-4">
+        <input
+          type="checkbox"
+          class="custom-control-input"
+          id="acceptDataPolicy"
+          name="acceptDataPolicy"
+          [(ngModel)]="acceptDataPolicy"
+          required
+        >
+        <label class="custom-control-label" for="acceptDataPolicy">
+          Al registrarme acepto el tratamiento de mis datos personales conforme a las normativas vigentes.
+        </label>
+      </div>
+
+      <div class="text-center">
+        <button 
+          type="submit" 
+          class="btn btn-primary mt-4" 
+          [disabled]="registerForm.invalid">
+          Completar Registro
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

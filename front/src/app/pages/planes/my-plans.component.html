@@ -1,0 +1,114 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body text-center">
+      <h1 class="text-white display-2">Mis Planes</h1>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <div class="row" *ngIf="!loading && userPlanType !== 'FREE'">
+    
+    <div class="col-12 text-center mb-4">
+      <div class="btn-group shadow">
+        <button *ngFor="let day of days" class="btn btn-secondary" 
+                [class.active]="selectedDay === day" (click)="selectDay(day)">
+          {{ day | slice:0:3 | uppercase }}
+        </button>
+      </div>
+    </div>
+
+    <div [ngClass]="userPlanType === 'BIENESTAR' ? 'col-xl-6' : 'col-xl-12'" 
+         *ngIf="userPlanType === 'NUTRITION' || userPlanType === 'BIENESTAR'" class="mb-4">
+      <div class="card shadow border-0">
+        <div class="card-header bg-gradient-success border-0">
+          <h3 class="mb-0 text-white">
+            <i class="ni ni-apple-system mr-2"></i> Mi Menú: {{ selectedDay | titlecase }}
+          </h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr><th>Comida</th><th>Alimento</th><th>kcal</th></tr>
+            </thead>
+            <tbody *ngIf="nutritionPlan && nutritionPlan[selectedDay]">
+              <tr *ngFor="let item of nutritionPlan[selectedDay]?.breakfast">
+                <td><b>Desayuno</b></td><td>{{ item.name }}</td><td>{{ item.calories }}</td>
+              </tr>
+              <tr *ngFor="let item of nutritionPlan[selectedDay]?.lunch">
+                <td><b>Almuerzo</b></td><td>{{ item.name }}</td><td>{{ item.calories }}</td>
+              </tr>
+              <tr *ngFor="let item of nutritionPlan[selectedDay]?.dinner">
+                <td><b>Cena</b></td><td>{{ item.name }}</td><td>{{ item.calories }}</td>
+              </tr>
+              <tr *ngFor="let item of nutritionPlan[selectedDay]?.snacks">
+                <td><b>Snack</b></td><td>{{ item.name }}</td><td>{{ item.calories }}</td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="!nutritionPlan || !nutritionPlan[selectedDay]">
+              <tr><td colspan="3" class="text-center py-4">No hay plan cargado para este día</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div [ngClass]="userPlanType === 'BIENESTAR' ? 'col-xl-6' : 'col-xl-12'" 
+         *ngIf="userPlanType === 'FITNESS' || userPlanType === 'BIENESTAR'" class="mb-4">
+      <div class="card shadow border-0">
+        <div class="card-header bg-gradient-info border-0">
+          <h3 class="mb-0 text-white">
+            <i class="ni ni-bold-up mr-2"></i> Mi Rutina: {{ workoutPlan?.[selectedDay]?.focus || 'Descanso' }}
+          </h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr><th>Ejercicio</th><th>Sets/Reps</th><th>Descanso</th></tr>
+            </thead>
+            <tbody *ngIf="workoutPlan && workoutPlan[selectedDay]">
+              <tr *ngFor="let ex of workoutPlan[selectedDay]?.exercises">
+                <td>{{ ex.name }}</td><td>{{ ex.sets }} x {{ ex.reps || ex.time }}</td><td>{{ ex.rest }}</td>
+              </tr>
+              <tr *ngIf="!workoutPlan[selectedDay]?.exercises || workoutPlan[selectedDay]?.exercises.length === 0">
+                <td colspan="3" class="text-center py-4 text-muted">Día de recuperación o descanso</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center" *ngIf="!loading && userPlanType === 'FREE'">
+    <div class="col-12 text-center mb-5">
+      <h2 class="text-white">¡Empieza hoy mismo! Elige tu plan ideal</h2>
+    </div>
+    
+    <div class="col-md-4 mb-4" *ngFor="let plan of availablePlans">
+      <div class="card card-pricing border-0 text-center shadow mb-4">
+        <div class="card-header bg-transparent">
+          <h4 class="text-uppercase ls-1 text-primary py-3 mb-0">{{ plan.name }}</h4>
+        </div>
+        <div class="card-body px-lg-5">
+          <div class="display-2 text-dark font-weight-bold">${{ plan.price }}</div>
+          <span class="text-muted">Acceso completo</span>
+          <ul class="list-unstyled my-4">
+            <li class="py-2" *ngFor="let feat of plan.features">
+              <i class="ni ni-check-bold text-success mr-2"></i> {{ feat }}
+            </li>
+          </ul>
+          <button class="btn btn-primary mb-3" (click)="onBuyPlan(plan)">
+            Adquirir Plan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

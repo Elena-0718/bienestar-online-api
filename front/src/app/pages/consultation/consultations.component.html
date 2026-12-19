@@ -1,0 +1,93 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8 text-center">
+  <div class="container-fluid">
+    <h1 class="text-white">Gestión de Consultas</h1>
+    <p class="text-white">Agende sus citas con nuestros profesionales expertos.</p>
+
+    <div class="mt-4">
+      <button (click)="abrirModalAgendar()" class="btn btn-secondary btn-lg shadow">
+        <i class="fas fa-calendar-plus mr-2"></i> Agendar Nueva Consulta
+      </button>
+
+      <button (click)="verHistorial()" class="btn btn-outline-white btn-lg shadow ml-2">
+        <i class="fas fa-history mr-2"></i> Ver Mi Historial
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+
+      <!-- ✅ Última cita -->
+      <div class="card shadow border-0" *ngIf="ultimaCita">
+        <div class="card-body text-center">
+          <div class="icon icon-shape bg-success text-white rounded-circle shadow mb-4">
+            <i class="fas fa-check"></i>
+          </div>
+
+          <h2 class="display-4">¡Cita Confirmada!</h2>
+          <hr>
+
+          <div class="text-left bg-secondary p-3 rounded">
+            <p><strong>Servicio:</strong> {{ ultimaCita.type }}</p>
+
+            <p><strong>Fecha:</strong> {{ ultimaCita.scheduledAt | date:'dd/MM/yyyy' }}</p>
+            <p><strong>Hora:</strong> {{ ultimaCita.scheduledAt | date:'HH:mm' }}</p>
+
+            <p>
+              <strong>Estado:</strong>
+              <span class="badge badge-success" *ngIf="(ultimaCita.status || 'SCHEDULED') === 'SCHEDULED'">SCHEDULED</span>
+              <span class="badge badge-primary" *ngIf="(ultimaCita.status || '') === 'COMPLETED'">COMPLETED</span>
+              <span class="badge badge-danger" *ngIf="(ultimaCita.status || '') === 'CANCELED'">CANCELED</span>
+              <span class="badge badge-warning" *ngIf="(ultimaCita.status || '') === 'NO_SHOW'">NO_SHOW</span>
+            </p>
+
+            <p class="mb-0"><strong>Duración:</strong> 20 min</p>
+          </div>
+
+          <p class="mt-4 text-muted small">
+            Las citas se agendan en bloques de 20 minutos (:00, :20, :40).
+          </p>
+
+          <!-- ✅ Conectarse -->
+          <button
+            class="btn btn-success btn-sm"
+            *ngIf="(ultimaCita.status || 'SCHEDULED') === 'SCHEDULED'"
+            (click)="connectToCall(ultimaCita)">
+            <i class="fas fa-video mr-2"></i> Conectarse
+          </button>
+
+          <button (click)="ultimaCita = null" class="btn btn-link btn-sm text-muted d-block mt-2">
+            Agendar otra
+          </button>
+        </div>
+      </div>
+
+      <!-- ✅ Estado vacío -->
+      <div class="card shadow border-0" *ngIf="!ultimaCita && !loading">
+        <div class="card-body text-center py-5">
+          <i class="fas fa-calendar-check fa-4x text-light mb-3"></i>
+          <h4 class="text-muted">Presiona el botón superior para agendar tu próxima cita.</h4>
+          <p class="small text-light">Citas en bloques de 20 minutos.</p>
+        </div>
+      </div>
+
+      <!-- ✅ Loading -->
+      <div class="text-center py-5" *ngIf="loading">
+        <div class="spinner-border text-white" role="status">
+          <span class="sr-only">Cargando...</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Widget flotante de llamada (arrastrable) igual que profesional -->
+<app-video-call-widget
+  *ngIf="showCallWidget && meetingUrl"
+  [title]="meetingTitle"
+  [url]="meetingUrl"
+  (closed)="closeCall()">
+</app-video-call-widget>

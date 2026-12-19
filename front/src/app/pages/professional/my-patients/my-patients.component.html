@@ -1,0 +1,106 @@
+<div class="header bg-gradient-info pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body">
+      <h1 class="text-white">Panel de Gestión de Pacientes</h1>
+      <p class="text-white">Actualiza planes y registros de evolución en tiempo real.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div class="row">
+    <div class="col">
+      <div class="card shadow">
+        <div class="card-header border-0 d-flex justify-content-between align-items-center">
+          <h3 class="mb-0">Usuarios Asignados</h3>
+
+          <div class="form-group mb-0">
+            <div class="input-group input-group-alternative">
+              <div class="input-group-prepend">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+              </div>
+              <input
+                class="form-control form-control-sm"
+                placeholder="Buscar por nombre..."
+                type="text"
+                [(ngModel)]="searchTerm"
+                (input)="onSearch()"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr>
+                <th>Paciente</th>
+                <th>Email</th>
+                <th>Especialidad</th>
+                <th class="text-right">Acciones de Actualización</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngIf="loading">
+                <td colspan="4" class="text-center py-5">
+                  <div class="spinner-border text-info" role="status">
+                    <span class="sr-only">Cargando...</span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngFor="let patient of filteredPatients">
+                <th scope="row">
+                  <div class="media align-items-center">
+                    <!-- FIX: quitamos viewDetails() (no existe). Dejamos solo visual -->
+                    <a href="javascript:void(0)" class="avatar rounded-circle mr-3 shadow">
+                      <img
+                        [src]="patient.photoUrl || 'assets/img/theme/default-avatar.png'"
+                        style="object-fit: cover; width: 48px; height: 48px;"
+                      />
+                    </a>
+
+                    <div class="media-body">
+                      <span class="mb-0 text-sm font-weight-bold">
+                        {{ patient.fullName }}
+                      </span>
+                    </div>
+                  </div>
+                </th>
+
+                <td>{{ patient.email }}</td>
+
+                <td>
+                  <span class="badge badge-dot mr-4">
+                    <i [class]="patient.planType === 'NUTRITION' ? 'bg-primary' : 'bg-success'"></i>
+                    <span class="status">{{ patient.planType || 'General' }}</span>
+                  </span>
+                </td>
+
+                <td class="text-right">
+                  <!-- FIX: en vez de modal, navega a pantalla nueva -->
+                  <button class="btn btn-sm btn-outline-primary" (click)="goToEvolution(patient)">
+                    <i class="fas fa-chart-line mr-1"></i> Evolución
+                  </button>
+
+                  <!-- FIX: en vez de modal, navega a pantalla nueva de planes -->
+                  <button class="btn btn-sm btn-info" (click)="goToUpdatePlan(patient)">
+                    <i class="fas fa-utensils mr-1"></i> Actualizar Plan
+                  </button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!loading && filteredPatients.length === 0">
+                <td colspan="4" class="text-center py-5">
+                  <h4 class="text-muted">No se encontraron pacientes para tu búsqueda.</h4>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

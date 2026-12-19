@@ -1,0 +1,300 @@
+<div class="header bg-gradient-info pb-8 pt-5 pt-md-7">
+  <div class="container-fluid">
+    <div class="header-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="text-white mb-0">Planes del Paciente</h1>
+          <p class="text-white-50 mb-0">UUID: {{ userUuid }}</p>
+        </div>
+
+        <button class="btn btn-neutral" (click)="back()">
+          <i class="fas fa-arrow-left mr-2"></i> Volver
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<ngb-toast
+  *ngIf="showToast"
+  [autohide]="true"
+  [delay]="3000"
+  class="position-fixed"
+  style="top: 90px; right: 20px; z-index: 1200; min-width: 320px;"
+  [class.bg-success]="!toastIsError"
+  [class.bg-danger]="toastIsError"
+  [class.text-white]="true"
+>
+  <div class="d-flex align-items-center justify-content-between">
+    <span>{{ toastMessage }}</span>
+    <button type="button" class="ml-3 close text-white" (click)="showToast=false">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+</ngb-toast>
+
+<div class="container-fluid mt--7">
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Tabs -->
+    <div class="card shadow border-0 mb-3">
+      <div class="card-body d-flex align-items-center justify-content-between flex-wrap">
+        <div class="btn-group">
+          <button class="btn btn-sm"
+                  [ngClass]="activeTab === 'NUTRITION' ? 'btn-primary' : 'btn-outline-primary'"
+                  (click)="setTab('NUTRITION')">
+            Nutrición
+          </button>
+          <button class="btn btn-sm"
+                  [ngClass]="activeTab === 'WORKOUT' ? 'btn-primary' : 'btn-outline-primary'"
+                  (click)="setTab('WORKOUT')">
+            Entrenamiento
+          </button>
+        </div>
+
+        <div class="btn-group mt-2 mt-md-0">
+          <button class="btn btn-sm"
+                  [ngClass]="mode === 'CREATE' ? 'btn-info' : 'btn-outline-info'"
+                  (click)="setMode('CREATE')">
+            Crear nuevo
+          </button>
+          <button class="btn btn-sm"
+                  [ngClass]="mode === 'UPDATE_LAST' ? 'btn-info' : 'btn-outline-info'"
+                  (click)="setMode('UPDATE_LAST')">
+            Actualizar último
+          </button>
+        </div>
+
+        <div class="btn-group mt-2 mt-md-0">
+          <button *ngFor="let d of days"
+                  class="btn btn-sm btn-secondary"
+                  [class.active]="selectedDay === d"
+                  (click)="selectDay(d)">
+            {{ d | slice:0:3 | uppercase }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÚLTIMO PLAN (VISTA POR DÍA) -->
+    <div class="card shadow border-0 mb-4">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Último Plan: {{ selectedDay | titlecase }}</h3>
+        <button class="btn btn-sm btn-outline-primary" (click)="loadAll()">
+          <i class="fas fa-sync"></i> Recargar
+        </button>
+      </div>
+
+      <!-- Nutrición -->
+      <div class="table-responsive" *ngIf="activeTab === 'NUTRITION'">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Comida</th>
+              <th>Alimento</th>
+              <th>kcal</th>
+            </tr>
+          </thead>
+
+          <tbody *ngIf="currentNutritionWeeklyPlan?.[selectedDay]; else noNutritionDay">
+            <ng-container *ngFor="let item of currentNutritionWeeklyPlan[selectedDay]?.breakfast || []">
+              <tr>
+                <td><b>Desayuno</b></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.calories }}</td>
+              </tr>
+            </ng-container>
+
+            <ng-container *ngFor="let item of currentNutritionWeeklyPlan[selectedDay]?.lunch || []">
+              <tr>
+                <td><b>Almuerzo</b></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.calories }}</td>
+              </tr>
+            </ng-container>
+
+            <ng-container *ngFor="let item of currentNutritionWeeklyPlan[selectedDay]?.dinner || []">
+              <tr>
+                <td><b>Cena</b></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.calories }}</td>
+              </tr>
+            </ng-container>
+
+            <ng-container *ngFor="let item of currentNutritionWeeklyPlan[selectedDay]?.snacks || []">
+              <tr>
+                <td><b>Snack</b></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.calories }}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+
+          <ng-template #noNutritionDay>
+            <tbody>
+              <tr>
+                <td colspan="3" class="text-center py-4 text-muted">
+                  No hay menú para este día.
+                </td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
+
+      <!-- Workout -->
+      <div class="table-responsive" *ngIf="activeTab === 'WORKOUT'">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Ejercicio</th>
+              <th>Sets/Reps</th>
+              <th>Descanso</th>
+            </tr>
+          </thead>
+
+          <tbody *ngIf="currentWorkoutWeeklyRoutine?.[selectedDay]; else noWorkoutDay">
+            <tr *ngFor="let ex of currentWorkoutWeeklyRoutine[selectedDay]?.exercises || []">
+              <td>{{ ex.name }}</td>
+              <td>{{ ex.sets }} x {{ ex.reps || ex.time }}</td>
+              <td>{{ ex.rest }}</td>
+            </tr>
+
+            <tr *ngIf="(currentWorkoutWeeklyRoutine[selectedDay]?.exercises || []).length === 0">
+              <td colspan="3" class="text-center py-4 text-muted">Día de descanso</td>
+            </tr>
+          </tbody>
+
+          <ng-template #noWorkoutDay>
+            <tbody>
+              <tr>
+                <td colspan="3" class="text-center py-4 text-muted">
+                  No hay rutina para este día.
+                </td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="card shadow border-0 mb-4">
+      <div class="card-header border-0">
+        <h3 class="mb-0">
+          Historial {{ activeTab === 'NUTRITION' ? 'Nutrición' : 'Entrenamiento' }}
+        </h3>
+      </div>
+
+      <div class="table-responsive" *ngIf="activeTab === 'NUTRITION'">
+        <table class="table align-items-center table-flush" *ngIf="nutritionHistory.length > 0; else noNutriHistory">
+          <thead class="thead-light">
+            <tr>
+              <th>UUID</th>
+              <th>Creado</th>
+              <th>Activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of nutritionHistory">
+              <td><small class="text-muted">{{ item.uuid }}</small></td>
+              <td>{{ item.created_at || item.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ item.isActive ? 'Sí' : 'No' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ng-template #noNutriHistory>
+          <div class="card-body text-center py-4 text-muted">No hay planes nutricionales registrados.</div>
+        </ng-template>
+      </div>
+
+      <div class="table-responsive" *ngIf="activeTab === 'WORKOUT'">
+        <table class="table align-items-center table-flush" *ngIf="workoutHistory.length > 0; else noWorkHistory">
+          <thead class="thead-light">
+            <tr>
+              <th>UUID</th>
+              <th>Creado</th>
+              <th>Activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of workoutHistory">
+              <td><small class="text-muted">{{ item.uuid }}</small></td>
+              <td>{{ item.created_at || item.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ item.isActive ? 'Sí' : 'No' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ng-template #noWorkHistory>
+          <div class="card-body text-center py-4 text-muted">No hay planes de entrenamiento registrados.</div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- FORM CREAR / MODIFICAR -->
+    <div class="card shadow border-0">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Crear / Modificar Plan</h3>
+
+        <div class="btn-group">
+          <button class="btn btn-sm btn-outline-primary" (click)="loadLastToEditor()">
+            Cargar último
+          </button>
+          <button class="btn btn-sm btn-outline-info" (click)="pasteExample()">
+            Pegar ejemplo
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="row">
+            <div class="col-lg-6">
+              <label>Objetivo</label>
+              <input class="form-control form-control-alternative" formControlName="objective" />
+            </div>
+            <div class="col-lg-6">
+              <label>Notas</label>
+              <input class="form-control form-control-alternative" formControlName="notes" />
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label>Plan (JSON)</label>
+            <textarea rows="12"
+                      class="form-control form-control-alternative"
+                      formControlName="planJson"
+                      [ngClass]="{ 'is-invalid': f.planJson.touched && f.planJson.invalid }"
+                      placeholder="Pega aquí weeklyPlan (Nutrición) o weeklyRoutine (Entrenamiento)"></textarea>
+
+            <div class="invalid-feedback" *ngIf="f.planJson.touched && f.planJson.errors">
+              <div *ngIf="f.planJson.errors['required']">El JSON es obligatorio.</div>
+              <div *ngIf="f.planJson.errors['minlength']">Debe tener contenido.</div>
+            </div>
+
+            <small class="text-muted">
+              Para Nutrición: pega un objeto con días (monday..sunday) y comidas (breakfast/lunch/dinner/snacks).
+              Para Entrenamiento: pega un objeto con días y ejercicios.
+            </small>
+          </div>
+
+          <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-info" type="submit" [disabled]="saving || form.invalid">
+              <span *ngIf="saving" class="spinner-border spinner-border-sm mr-2"></span>
+              {{ saving ? 'Guardando...' : 'Guardar Plan' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,12 @@
+.mt--7 {
+  margin-top: -6rem !important;
+}
+
+.bg-gradient-danger {
+  background: linear-gradient(87deg, #f5365c 0, #f56036 100%) !important;
+}
+
+.card-stats .icon-shape {
+  width: 3rem;
+  height: 3rem;
+}

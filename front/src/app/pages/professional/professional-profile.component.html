@@ -1,0 +1,154 @@
+<div *ngIf="loading" class="text-center mt-5">
+  <div class="spinner-border text-info" role="status">
+    <span class="sr-only">Cargando perfil...</span>
+  </div>
+</div>
+
+<div *ngIf="!loading">
+  <div class="header pb-8 pt-5 pt-lg-8 d-flex align-items-center" 
+       style="min-height: 400px; background-image: url(assets/img/theme/profile-cover.jpg); background-size: cover; background-position: center top;">
+    <span class="mask bg-gradient-info opacity-8"></span>
+    <div class="container-fluid d-flex align-items-center">
+      <div class="row">
+        <div class="col-lg-7 col-md-10">
+          <h1 class="display-2 text-white">Hola, {{ professional?.fullName }}</h1>
+          <p class="text-white mt-0 mb-5">Gestiona tu información profesional. Mantén tu biografía y foto actualizadas para generar confianza con tus pacientes.</p>
+          <button (click)="saveProfileChanges()" [disabled]="isSaving" class="btn btn-info">
+            {{ isSaving ? 'Guardando...' : 'Guardar cambios de perfil' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid mt--7">
+    <div class="row">
+      <div class="col-xl-4 order-xl-2 mb-5 mb-xl-0">
+        <div class="card card-profile shadow">
+          <div class="row justify-content-center">
+            <div class="col-lg-3 order-lg-2">
+              <div class="card-profile-image">
+                <a href="javascript:void(0)" (click)="fileInput.click()">
+                  <img [src]="professional?.photo" class="rounded-circle shadow" 
+                       style="cursor: pointer; width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff;"
+                       onerror="this.src='assets/img/theme/default-avatar.png'"
+                       title="Click para cambiar foto">
+                  <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" style="display: none">
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card-header text-center border-0 pt-8 pt-md-4 pb-0 pb-md-4">
+            <div class="d-flex justify-content-center">
+              <button (click)="fileInput.click()" class="btn btn-sm btn-link text-info mt-5">
+                <i class="fa fa-camera mr-2"></i>Cambiar foto de perfil
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body pt-0 pt-md-4">
+            <div class="row">
+              <div class="col">
+                <div class="card-profile-stats d-flex justify-content-center mt-md-5">
+                  <div>
+                    <span class="heading">{{ professional?.experience || 0 }}</span>
+                    <span class="description">Años de Experiencia</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-center">
+              <h3>{{ professional?.fullName }}</h3>
+              <div class="h5 font-weight-300">
+                <i class="ni location_pin mr-2"></i>{{ professional?.city }}
+              </div>
+              <div class="h5 mt-4">
+                <i class="ni business_briefcase-24 mr-2"></i>{{ professional?.title }}
+              </div>
+              <hr class="my-4" />
+              <p>{{ professional?.bio || 'Sin biografía profesional registrada.' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-8 order-xl-1">
+        <div class="card bg-secondary shadow">
+          <div class="card-header bg-white border-0">
+            <div class="row align-items-center">
+              <div class="col-8">
+                <h3 class="mb-0">Configuración del Perfil Público</h3>
+              </div>
+              <div class="col-4 text-right">
+                <button (click)="saveProfileChanges()" [disabled]="isSaving" class="btn btn-sm btn-primary">
+                  {{ isSaving ? 'Guardando...' : 'Aplicar cambios' }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <form>
+              <h6 class="heading-small text-muted mb-4">Información básica</h6>
+              <div class="pl-lg-4">
+                <div class="row">
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label class="form-control-label">Nombre Completo</label>
+                      <input type="text" class="form-control form-control-alternative" [value]="professional?.fullName" disabled>
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label class="form-control-label">Email</label>
+                      <input type="email" class="form-control form-control-alternative" [value]="professional?.email" disabled>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="my-4" />
+
+              <h6 class="heading-small text-muted mb-4">Trayectoria Profesional</h6>
+              <div class="pl-lg-4">
+                <div class="row">
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label class="form-control-label">Especialidad / Título</label>
+                      <input type="text" class="form-control form-control-alternative" [value]="professional?.title" disabled>
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label class="form-control-label">Años de Experiencia</label>
+                      <input type="number" class="form-control form-control-alternative" 
+                             [(ngModel)]="professional.experience" name="experience">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mt-3">
+                  <div class="col-md-12">
+                    <div class="form-group">
+                      <label class="form-control-label">Biografía Profesional (Se muestra a los pacientes)</label>
+                      <textarea rows="4" class="form-control form-control-alternative" 
+                                [(ngModel)]="professional.bio" 
+                                name="bio" 
+                                placeholder="Escribe sobre tu metodología, formación o enfoque clínico..."></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="text-right mt-4">
+                <button type="button" (click)="saveProfileChanges()" [disabled]="isSaving" class="btn btn-info">
+                  {{ isSaving ? 'Guardar Información' : 'Guardar Información' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+/* =========================
+   HEADER
+   ========================= */
+
+.header {
+  position: relative;
+}
+
+/* Mejora contraste del título */
+.header h1 {
+  letter-spacing: 2px;
+}
+
+/* =========================
+   CARD PRINCIPAL
+   ========================= */
+
+.card {
+  border-radius: 14px;
+}
+
+/* =========================
+   BLOQUES DE CONTACTO
+   ========================= */
+
+.info {
+  transition: all 0.25s ease;
+  border-radius: 14px;
+}
+
+/* efecto elegante */
+.info:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
+
+/* =========================
+   ICONOS
+   ========================= */
+
+.icon {
+  margin: 0 auto;
+}
+
+.icon-shape {
+  width: 60px;
+  height: 60px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 24px;
+}
+
+/* =========================
+   WHATSAPP LINK
+   ========================= */
+
+a[href*="wa.me"] {
+  transition: all 0.2s ease;
+}
+
+a[href*="wa.me"]:hover {
+  color: #2dce89 !important;
+  text-decoration: none;
+}
+
+/* =========================
+   EMAIL LINK
+   ========================= */
+
+a[href^="mailto"] {
+  transition: all 0.2s ease;
+}
+
+a[href^="mailto"]:hover {
+  color: #f5365c !important;
+  text-decoration: none;
+}
+
+/* =========================
+   TITULOS
+   ========================= */
+
+h3 {
+  font-weight: 700;
+}
+
+h5 {
+  letter-spacing: 0.5px;
+}
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 768px) {
+
+  .header h1 {
+    font-size: 1.8rem;
+  }
+
+  .info {
+    margin-bottom: 20px;
+  }
+
+}

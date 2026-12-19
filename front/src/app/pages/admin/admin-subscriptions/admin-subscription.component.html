@@ -1,0 +1,121 @@
+<div class="header bg-gradient-info pb-8 pt-5 pt-md-7">
+  <div class="container-fluid">
+    <div class="header-body d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="text-white mb-0">Suscripciones</h1>
+        <p class="text-white-50 mb-0">ADMIN: listar, ver detalle, actualizar estado y fecha fin</p>
+      </div>
+
+      <button class="btn btn-neutral" (click)="onReload()">
+        <i class="fas fa-sync mr-2"></i> Recargar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <div class="card shadow border-0 mb-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-8">
+            <label>Buscar</label>
+            <input class="form-control form-control-alternative"
+                   [(ngModel)]="searchTerm"
+                   (input)="applyFilters()"
+                   placeholder="uuid / email / user uuid / plan..." />
+          </div>
+
+          <div class="col-lg-4">
+            <label>Status</label>
+            <select class="form-control form-control-alternative"
+                    [(ngModel)]="statusFilter"
+                    (change)="applyFilters()">
+              <option value="ALL">Todos</option>
+              <option *ngFor="let s of subscriptionStatuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow border-0">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Lista</h3>
+        <small class="text-muted">Total: {{ filtered.length }}</small>
+      </div>
+
+      <div class="table-responsive" *ngIf="filtered.length > 0; else empty">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Suscripción</th>
+              <th>Usuario</th>
+              <th>Plan</th>
+              <th>Ciclo</th>
+              <th>Fechas</th>
+              <th>Status</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let s of filtered">
+              <td><strong>{{ s.uuid }}</strong></td>
+
+              <td>
+                <div>{{ s.userEmail || '-' }}</div>
+                <small class="text-muted">{{ s.userUuid || '' }}</small>
+              </td>
+
+              <td>
+                {{ s.planName }}
+                <small class="text-muted">({{ s.planType }})</small>
+                <div *ngIf="s.planPrice !== null" class="text-muted">
+                  $ {{ s.planPrice }}
+                </div>
+              </td>
+
+              <td>{{ s.billingCycle }}</td>
+
+              <td>
+                <small class="text-muted">
+                  {{ s.startDate || '-' }} → {{ s.endDate || '-' }}
+                </small>
+              </td>
+
+              <td><span class="badge badge-pill badge-info">{{ s.status }}</span></td>
+
+              <td class="text-right">
+                <button class="btn btn-sm btn-info mr-2" (click)="viewDetail(s)">
+                  <i class="fas fa-eye mr-1"></i> Ver
+                </button>
+
+                <button class="btn btn-sm btn-warning mr-2" (click)="changeStatus(s)">
+                  <i class="fas fa-exchange-alt mr-1"></i> Estado
+                </button>
+
+                <button class="btn btn-sm btn-primary" (click)="changeEndDate(s)">
+                  <i class="fas fa-calendar-alt mr-1"></i> Fecha fin
+                </button>
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <ng-template #empty>
+        <div class="card-body text-center py-5">
+          <i class="ni ni-bullet-list-67 ni-3x text-muted"></i>
+          <h3 class="mt-3">No hay suscripciones</h3>
+        </div>
+      </ng-template>
+    </div>
+  </ng-container>
+</div>

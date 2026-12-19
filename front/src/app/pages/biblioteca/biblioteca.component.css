@@ -1,0 +1,28 @@
+.card-recurso {
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.card-recurso:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+}
+
+h2 {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+h4 {
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.icon-shape i {
+  font-size: 1.25rem;
+}
+
+.bg-gradient-success {
+  background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%) !important;
+}

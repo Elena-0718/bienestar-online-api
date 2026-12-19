@@ -1,0 +1,166 @@
+<div class="header pb-8 pt-5 pt-lg-8 d-flex align-items-center" 
+     style="min-height: 600px; background-image: url(assets/img/theme/profile-cover.jpg); background-size: cover; background-position: center top;">
+  <span class="mask bg-gradient-danger opacity-8"></span>
+  <div class="container-fluid d-flex align-items-center">
+    <div class="row">
+      <div class="col-lg-7 col-md-10">
+        <h1 class="display-2 text-white">
+          Hola, {{ (currentUser?.fullName || currentUser?.name)?.split(' ')[0] || 'Usuario' }}
+        </h1>
+        <p class="text-white mt-0 mb-5">Esta es tu página de perfil. Aquí puedes ver tus datos personales, tu progreso y gestionar tu configuración de salud.</p>
+        
+        <button *ngIf="!isEditing" (click)="toggleEdit()" class="btn btn-info">Editar Perfil</button>
+        <div *ngIf="isEditing">
+          <button (click)="saveProfile()" class="btn btn-success">Guardar Cambios</button>
+          <button (click)="toggleEdit()" class="btn btn-secondary ml-2">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div class="row">
+    <div class="col-xl-4 order-xl-2 mb-5 mb-xl-0">
+      <div class="card card-profile shadow">
+        <div class="row justify-content-center">
+          <div class="col-lg-3 order-lg-2">
+            <div class="card-profile-image">
+              <a href="javascript:void(0)">
+                <img [src]="currentUser?.photoUrl || 'assets/img/theme/team-4-800x800.jpg'" 
+                     class="rounded-circle"
+                     onerror="this.src='assets/img/theme/team-4-800x800.jpg'">
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body pt-0 pt-md-4">
+          <div class="mt-md-5 pt-md-5"></div>
+
+          <div *ngIf="isEditing" class="form-group text-center">
+            <label class="form-control-label d-block">Actualizar Foto</label>
+            <input type="file" id="fileInput" (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+              Seleccionar Archivo
+            </button>
+            <div *ngIf="selectedFile" class="small mt-2 text-success">
+              Listo: {{ selectedFile.name }}
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="card-profile-stats d-flex justify-content-center mt-md-3">
+                <div>
+                  <span class="heading">
+                    <input type="number" name="weight" class="form-control form-control-sm d-inline-block text-center" 
+                           style="width: 75px;" [(ngModel)]="currentUser.weight" [disabled]="!isEditing">
+                  </span>
+                  <span class="description">Peso (kg)</span>
+                </div>
+                <div>
+                  <span class="heading">
+                    <input type="number" name="height" class="form-control form-control-sm d-inline-block text-center" 
+                           style="width: 75px;" [(ngModel)]="currentUser.height" [disabled]="!isEditing">
+                  </span>
+                  <span class="description">Altura (cm)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-center">
+            <h3>{{ currentUser?.fullName || currentUser?.name || 'Cargando...' }}</h3>
+            <div class="h5 font-weight-300">
+              <i class="ni location_pin mr-2"></i>{{ currentUser?.address || 'Dirección no registrada' }}
+            </div>
+            <div class="h5 mt-4">
+              <i class="ni business_briefcase-24 mr-2"></i>Objetivo: 
+              <select name="objective" class="form-control form-control-sm d-inline-block" 
+                      style="width: 150px;" [(ngModel)]="currentUser.objective" [disabled]="!isEditing">
+                <option value="HEALTH">Salud</option>
+                <option value="WEIGHT_LOSS">Perder Peso</option>
+                <option value="GAIN_MUSCLE">Ganar Músculo</option>
+                <option value="MAINTENANCE">Mantenimiento</option> 
+              </select>
+            </div>
+            <hr class="my-4" />
+            <p>{{ currentUser?.observations || 'Sin observaciones registradas.' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-8 order-xl-1">
+      <div class="card bg-secondary shadow">
+        <div class="card-header bg-white border-0">
+          <div class="row align-items-center">
+            <div class="col-8">
+              <h3 class="mb-0">Mi cuenta</h3>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <form #f="ngForm">
+            <h6 class="heading-small text-muted mb-4">Información de usuario</h6>
+            <div class="pl-lg-4">
+              <div class="row">
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-control-label">Nombre Completo</label>
+                    <input type="text" name="fullName" class="form-control" 
+                           [ngModel]="currentUser.fullName || currentUser.name" 
+                           (ngModelChange)="currentUser.fullName = $event" [readonly]="!isEditing">
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-control-label">Correo electrónico</label>
+                    <input type="email" name="email" class="form-control" [(ngModel)]="currentUser.email" readonly>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-control-label">Teléfono</label>
+                    <input type="text" name="phone" class="form-control" [(ngModel)]="currentUser.phone" [readonly]="!isEditing">
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="form-group">
+                    <label class="form-control-label">Fecha de Nacimiento</label>
+                    <input type="text" name="birthDate" class="form-control" [ngModel]="currentUser.birthDate" readonly>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4" />
+            <h6 class="heading-small text-muted mb-4">Información de contacto</h6>
+            <div class="pl-lg-4">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label class="form-control-label">Dirección</label>
+                    <input type="text" name="address" class="form-control" [(ngModel)]="currentUser.address" [readonly]="!isEditing">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4" />
+            <h6 class="heading-small text-muted mb-4">Sobre mí</h6>
+            <div class="pl-lg-4">
+              <div class="form-group">
+                <label class="form-control-label">Observaciones médicas</label>
+                <textarea name="observations" rows="4" class="form-control" [(ngModel)]="currentUser.observations" [readonly]="!isEditing"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

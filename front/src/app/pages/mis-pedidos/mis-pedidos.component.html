@@ -1,0 +1,73 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body text-center">
+      <h1 class="text-white display-2">Mi Historial de Compras</h1>
+      <p class="text-white">Revisa el estado de tus pedidos y referencias de pago</p>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <div class="row" *ngIf="!loading">
+    <div class="col">
+      <div class="card shadow">
+        <div class="card-header border-0">
+          <h3 class="mb-0">Pedidos Realizados</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-items-center table-flush">
+            <thead class="thead-light">
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Referencia (UUID)</th>
+                <th scope="col">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let orden of ordenes">
+                <td>
+                  <span class="mb-0 text-sm">{{ orden.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                </td>
+                <td>
+                  <span class="badge badge-dot mr-4">
+                    <i class="bg-warning"></i>
+                    <small class="text-muted">{{ orden.uuid }}</small>
+                  </span>
+                </td>
+                <td>
+                  <span class="font-weight-bold text-success">{{ orden.total | currency:'USD':'symbol':'1.0-0' }}</span>
+                </td>
+                <td>
+                  <span class="badge badge-pill" 
+                    [ngClass]="{
+                      'badge-info': orden.status === 'CREATED',
+                      'badge-success': orden.status === 'PAID',
+                      'badge-danger': orden.status === 'CANCELLED'
+                    }">
+                    {{ orden.status }}
+                  </span>
+                </td>
+                <td class="text-right">
+                   <button class="btn btn-sm btn-primary" [routerLink]="['/payment-detail', orden.uuid]">
+                     Ver Detalles
+                   </button>
+                </td>
+              </tr>
+              <tr *ngIf="ordenes.length === 0">
+                <td colspan="5" class="text-center py-5">
+                  <h4 class="text-muted">Aún no has realizado ninguna compra.</h4>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

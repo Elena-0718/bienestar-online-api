@@ -1,0 +1,129 @@
+<div class="header bg-gradient-success pb-8 pt-5 pt-md-7">
+  <div class="container-fluid">
+    <div class="header-body d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="text-white mb-0">Pagos</h1>
+        <p class="text-white-50 mb-0">ADMIN: listar, ver detalle, confirmar, cambiar estado, rechazar</p>
+      </div>
+
+      <button class="btn btn-neutral" (click)="onReload()">
+        <i class="fas fa-sync mr-2"></i> Recargar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt--7">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-white" role="status"></div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div class="card shadow border-0 mb-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-8">
+            <label>Buscar</label>
+            <input class="form-control form-control-alternative"
+                   [(ngModel)]="searchTerm"
+                   (input)="applyFilters()"
+                   placeholder="uuid / user uuid / email / plan / order..." />
+          </div>
+
+          <div class="col-lg-4">
+            <label>Status</label>
+            <select class="form-control form-control-alternative"
+                    [(ngModel)]="statusFilter"
+                    (change)="applyFilters()">
+              <option value="ALL">Todos</option>
+              <option *ngFor="let s of paymentStatuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow border-0">
+      <div class="card-header border-0 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Lista</h3>
+        <small class="text-muted">Total: {{ filtered.length }}</small>
+      </div>
+
+      <div class="table-responsive" *ngIf="filtered.length > 0; else empty">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th>Pago</th>
+              <th>Usuario</th>
+              <th>Tipo</th>
+              <th>Total</th>
+              <th>Método</th>
+              <th>Status</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let p of filtered">
+              <td>
+                <strong>{{ p.uuid }}</strong><br/>
+                <small class="text-muted">{{ p.createdAt || '' }}</small>
+              </td>
+
+              <td>
+                <div>{{ p.userEmail || '-' }}</div>
+                <small class="text-muted">{{ p.userUuid || '' }}</small>
+              </td>
+
+              <td>
+                <span class="badge badge-pill badge-default" *ngIf="p.planName">
+                  PLAN: {{ p.planType }}
+                </span>
+                <span class="badge badge-pill badge-secondary" *ngIf="!p.planName && p.orderUuid">
+                  ORDEN
+                </span>
+                <div class="text-muted" *ngIf="p.planName">{{ p.planName }}</div>
+                <div class="text-muted" *ngIf="p.orderUuid">Order: {{ p.orderUuid }}</div>
+              </td>
+
+              <td>$ {{ p.total ?? '-' }}</td>
+              <td>{{ p.method }}</td>
+
+              <td>
+                <span class="badge badge-pill badge-info">{{ p.status }}</span>
+              </td>
+
+              <td class="text-right">
+                <button class="btn btn-sm btn-info mr-2" (click)="viewDetail(p)">
+                  <i class="fas fa-eye mr-1"></i> Ver
+                </button>
+
+                <button class="btn btn-sm btn-success mr-2"
+                        [disabled]="p.status === 'CONFIRMED'"
+                        (click)="confirmPayment(p)">
+                  <i class="fas fa-check mr-1"></i> Confirmar
+                </button>
+
+                <button class="btn btn-sm btn-warning mr-2" (click)="changeStatus(p)">
+                  <i class="fas fa-exchange-alt mr-1"></i> Estado
+                </button>
+
+                <button class="btn btn-sm btn-danger" (click)="markRejected(p)">
+                  <i class="fas fa-times mr-1"></i> Rechazar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <ng-template #empty>
+        <div class="card-body text-center py-5">
+          <i class="ni ni-credit-card ni-3x text-muted"></i>
+          <h3 class="mt-3">No hay pagos</h3>
+        </div>
+      </ng-template>
+    </div>
+  </ng-container>
+</div>
