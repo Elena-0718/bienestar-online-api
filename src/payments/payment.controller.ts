@@ -117,7 +117,10 @@ export class PaymentController {
     @ApiResponse({ status: 404, description: 'No existe un pago con ese Id.' })
     @HttpCode(HttpStatus.OK)
     @RolesDecorator(Roles.ADMIN, Roles.USER)
-    getPaymentById(@Param('uuid', ParseUUIDPipe) uuid: string){
-        return this.paymentService.getPaymentByIdService(uuid);
-    }
+   getPaymentById(
+  @Param('uuid', ParseUUIDPipe) uuid: string,
+  @Req() req,
+) {
+  return this.paymentService.getPaymentByIdService(uuid, req);
+}
 }

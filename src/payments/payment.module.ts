@@ -1,3 +1,4 @@
+import { Plan } from 'src/entities/plan.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -14,10 +15,10 @@ import { DeliveryModule } from 'src/delivery/delivery.module'; // ✅ IMPORT
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Payment, Order]),
+    TypeOrmModule.forFeature([Payment, Plan]),
     OrderModule,
     SubscriptionModule,
-    DeliveryModule, // ✅ CLAVE
+    DeliveryModule, // 
   ],
   controllers: [PaymentController],
   providers: [PaymentService, PaymentRepository],
